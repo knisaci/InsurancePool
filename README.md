@@ -1,42 +1,32 @@
 # InsurancePool
 
-Parametric Flight Delay Insurance Pool on GenLayer.
+Underwritten parametric flight-delay insurance pool on GenLayer.
 
-## What it does
+## Safeguards (steward feedback)
 
-- Anyone can deposit GEN into the pool (`deposit`)
-- Users open parametric flight claims (`open_claim`)
-- `resolve_claim` runs AI consensus on live flight data
-- On approval the pool automatically pays the claimant
+1. Underwriting
+   - Claimant must pay a minimum premium to open a claim
+   - Owner must call authorize_claim() before resolve
+   - Max payout per claim is capped
 
-## Consensus design
+2. Trusted-source policy
+   - status_url must start with flightaware.com or flightradar24.com
 
-Leader + validators independently:
-1. Render the live status URL
-2. Extract structured facts with the same LLM prompt
+3. Retry path
+   - If approved but the pool is short, status is approved_unpaid
+   - pay_claim() can be called later when funds are available
 
-Custom validator (`gl.vm.run_nondet_unsafe`) accepts only when:
-- Binary decision matches
-- flight_status matches
-- delay_minutes is within ±30 minutes
+## Deployed (Testnet Bradbury)
+0xcD6eF8FD01D5D1b138746aA2A1f64d5c8487fEEf
 
-## Deployed on Testnet Bradbury
-
-Address: 0x1913bE0df2Ffa71e42623ae74833b06B5a990DeE
-
-## Main methods
-
+## Methods
+- deposit()
+- open_claim(...)
+- authorize_claim()
+- resolve_claim()
+- pay_claim()
 - get_pool_stats()
 - get_claim()
-- deposit()          (requires msg.value)
-- open_claim(...)
-- resolve_claim()
-
-## Note on deposits
-
-The Studio UI currently does not expose a Value field for deposit(). 
-Real deposits work when called with msg.value from genlayer-js or a proper wallet transaction.
 
 ## License
-
 MIT
